@@ -109,31 +109,54 @@ assert(is_num(di),debug_prefix)
 ];
 
 /***************************************************************************************/
-// Step forward d mm in n steps
+function tp3d_steps(n,st,debug_prefix)
+= is_list(st) && len(st)>0
+? tp3d_customSteps(st,debug_prefix)
+: tp3d_evenSteps(n,debug_prefix);
 
-function tp3d_Straight(acc,debug_prefix,d,n=1) =
-assert(is_num(d) && d>0,str(debug_prefix,":d=",d))
+function tp3d_evenSteps(n,debug_prefix) =
 assert(is_num(n) && n>0,debug_prefix)
-let(cu=tp3d_GetCursor(acc,debug_prefix))
+[ for(i=[1:n]) i/n ];
+
+function tp3d_customSteps(st,debug_prefix) =
+assert(is_list(st) && len(st)>0,debug_prefix)
+let(st_n=len(st))
 [
-	[ for(i=[1:n]) cu.x+cu.y*d*i/n ],
+	for(i=[1:st_n])
+	let(curr= st[i-1],
+		prev= i==1 ? 0 : st[i-2])
+	assert(is_num(curr),str(debug_prefix,":i=",i-1," c=",curr))
+	assert(curr>prev,str(debug_prefix,":i=",i-1," c=",curr," p=",prev))
+	assert(i<st_n || curr>=1,str(debug_prefix,":last step must be 1"))
+	min(1,curr)
+];
+
+/***************************************************************************************/
+// Step forward d mm in n or st steps
+
+function tp3d_Straight(acc,debug_prefix,d,n=1,st=[]) =
+assert(is_num(d) && d>0,str(debug_prefix,":d=",d))
+let(cu=tp3d_GetCursor(acc,debug_prefix),
+	steps=tp3d_steps(n=n,st=st,debug_prefix))
+[
+	[ for(p=steps) cu.x+cu.y*d*p ],
 	[ for(i=[1:n]) cu.y ],
 	[ for(i=[1:n]) cu.z ],
 ];
 
 /***************************************************************************************/
-// Step forward to intersection with a plane in n steps
+// Step forward to intersection with a plane in n or st steps
 // - pp: Point on plane
 // - pnv: Plane normal vector
 // - dd: Distance delta, added to distance to intersection with plane
 
-function tp3d_ToPlane(acc,debug_prefix,pp,pnv,dd=0,n=1) =
+function tp3d_ToPlane(acc,debug_prefix,pp,pnv,dd=0,n=1,st=[]) =
 assert(is_num(dd),debug_prefix)
 let(c=tp3d_GetCursor(acc,debug_prefix),
 	d=tp3d_DistToPlane(sp=c.x,hv=c.y,pp=pp,pnv=pnv,debug_prefix)+dd)
 assert(is_num(d),debug_prefix)
 assert(d>0,str(debug_prefix,":unreachable plane"))
-tp3d_Straight(acc,debug_prefix,d=d,n=n);
+tp3d_Straight(acc,debug_prefix,d=d,n=n,st=st);
 
 /***************************************************************************************/
 // Calculate distance from sp along hv to intersection with plane with normal vector
@@ -157,81 +180,90 @@ let(check_hv=AssertValidVectorList([hv],3,require_nonzero_norm=true,prefix=debug
 abs(dSP/(hvu*pnvu));
 
 /***************************************************************************************/
-// Turn horizontally by angle a (positive:ccw,negative:cw) with radius r in n steps
+// Turn horizontally by angle a (positive:ccw,negative:cw) with radius r in n or st steps
 
-function tp3d_Turn(acc,debug_prefix,a,r,dn=undef,n=10) =
+function tp3d_Turn(acc,debug_prefix,a,r,dn=undef,n=10,st=[]) =
 assert(is_list(acc) && len(acc)>=3,debug_prefix)
 assert(is_num(a) && a!=0,debug_prefix)
 assert(is_num(r) && r>0,debug_prefix)
-assert(is_num(n) && n>0,debug_prefix)
 assert(is_undef(dn) || is_num(dn) || is_function(dn),debug_prefix)
 let(cu=tp3d_GetCursor(acc,debug_prefix),
+	steps=tp3d_steps(n=n,st=st,debug_prefix),
 	cv=cross(cu.z,cu.y)*sign(a),
 	cvr=r*cv/norm(cv),
 	c=cu.x+cvr,
-	q=Rotation3dAxis_Quaternion(cu.z,a/n,debug_prefix),
-	turn_cvr=tp3d_rotateSteps(-cvr,q,n,debug_prefix))
+	q=tp3d_rotateQuarternions(cu.z,a,steps,debug_prefix),
+	turn_cvr=tp3d_rotateSteps(-cvr,q,len(steps),debug_prefix))
 [
 	[
 		for(i=[0:len(turn_cvr)-1])
-		let(d=is_num(dn) ? dn*(i+1)/n
-			: is_function(dn) ? dn((i+1)/n)
+		let(d=is_num(dn) ? dn*steps[i]
+			: is_function(dn) ? dn(steps[i])
 			: 0)
 		assert(is_num(d),debug_prefix)
 		c + turn_cvr[i] + cu.z*d
 	],
-	[ each tp3d_rotateSteps(cu.y,q,n,debug_prefix) ],
-	[ for(i=[1:n]) cu.z ],
+	[ each tp3d_rotateSteps(cu.y,q,len(steps),debug_prefix) ],
+	[ for(i=[1:len(steps)]) cu.z ],
 ];
 
 /***************************************************************************************/
-// Pitch vertically by angle a (positive:up,negative:down) with radius r in n steps
+// Pitch vertically by angle a (positive:up,negative:down) with radius r in n or st steps
 
-function tp3d_Pitch(acc,debug_prefix,a,r,ds=undef,n=10) =
+function tp3d_Pitch(acc,debug_prefix,a,r,ds=undef,n=10,st=[]) =
 assert(is_list(acc) && len(acc)>=3,debug_prefix)
 assert(is_num(a) && a!=0,debug_prefix)
 assert(is_num(r) && r>0,debug_prefix)
-assert(is_num(n) && n>0,debug_prefix)
 assert(is_undef(ds) || is_num(ds) || is_function(ds),debug_prefix)
 let(cu=tp3d_GetCursor(acc,debug_prefix),
+	steps=tp3d_steps(n=n,st=st,debug_prefix),
 	sv=-cross(cu.z,cu.y),
 	cvr=r*cu.z*sign(a),
 	c=cu.x+cvr,
-	q=Rotation3dAxis_Quaternion(sv,a/n,debug_prefix),
-	turn_cvr=tp3d_rotateSteps(-cvr,q,n,debug_prefix))
+	q=tp3d_rotateQuarternions(sv,a,steps,debug_prefix),
+	turn_cvr=tp3d_rotateSteps(-cvr,q,len(steps),debug_prefix))
 [
 	[
 		for(i=[0:len(turn_cvr)-1])
-		let(d=is_num(ds) ? ds*(i+1)/n
-			: is_function(ds) ? ds((i+1)/n)
+		let(d=is_num(ds) ? ds*steps[i]
+			: is_function(ds) ? ds(steps[i])
 			: 0)
 		assert(is_num(d),debug_prefix)
 		c + turn_cvr[i] + sv*d
 	],
-	[ each tp3d_rotateSteps(cu.y,q,n,debug_prefix) ],
-	[ each tp3d_rotateSteps(cu.z,q,n,debug_prefix) ],
+	[ each tp3d_rotateSteps(cu.y,q,len(steps),debug_prefix) ],
+	[ each tp3d_rotateSteps(cu.z,q,len(steps),debug_prefix) ],
 ];
 
 /***************************************************************************************/
-// Roll around hv by angle a (positive:ccw,negative:cw) in d mm in n steps
+// Roll around hv by angle a (positive:ccw,negative:cw) in d mm in n or st steps
 
-function tp3d_Roll(acc,debug_prefix,a,d,n=10) =
+function tp3d_Roll(acc,debug_prefix,a,d,n=10,st=[]) =
 assert(is_list(acc) && len(acc)>=3,debug_prefix)
 assert(is_num(a) && a!=0,debug_prefix)
 assert(is_num(d) && d>0,debug_prefix)
-assert(is_num(n) && n>0,debug_prefix)
 let(cu=tp3d_GetCursor(acc,debug_prefix),
-	q=Rotation3dAxis_Quaternion(cu.y,-a/n,debug_prefix))
+	steps=tp3d_steps(n=n,st=st,debug_prefix),
+	q=tp3d_rotateQuarternions(cu.y,-a,steps,debug_prefix))
 [
-	[ for(i=[1:n]) cu.x + cu.y*d*i/n ],
-	[ for(i=[1:n]) cu.y ],
-	[ each tp3d_rotateSteps(cu.z,q,n,debug_prefix) ],
+	[ for(i=[1:len(steps)]) cu.x + cu.y*d*steps[i-1] ],
+	[ for(i=[1:len(steps)]) cu.y ],
+	[ each tp3d_rotateSteps(cu.z,q,len(steps),debug_prefix) ],
 ];
 
+/***************************************************************************************/
+function tp3d_rotateQuarternions(k,a,steps,debug_prefix="") =
+assert(is_num(steps) || is_list(steps),debug_prefix)
+let(evenly=is_num(steps),
+	n=evenly ? steps : len(steps),
+	qn=evenly ? Rotation3dAxis_Quaternion(k,a/n,debug_prefix) : undef)
+[
+	for(i=[0:n-1]) evenly ? qn : Rotation3dAxis_Quaternion(k,a*(steps[i]-(i>0?steps[i-1]:0)),debug_prefix)
+];
 function tp3d_rotateSteps(v,q,n,debug_prefix) =
 let(prev=n==1 ? [] : tp3d_rotateSteps(v,q,n-1,debug_prefix),
 	vcurr=n==1 ? v : prev[len(prev)-1])
-[ each prev, Rotate3dVector_UseQuaternion(vcurr,q,debug_prefix) ];
+[ each prev, Rotate3dVector_UseQuaternion(vcurr,q[n-1],debug_prefix) ];
 
 /***************************************************************************************/
 // Pivot in place to given absolute hv and nv
