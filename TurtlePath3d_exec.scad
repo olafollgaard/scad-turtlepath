@@ -66,7 +66,9 @@ function tp3d_execGetPathXY(acc,skip_last=false) =
 
 // Extract point, hv and nv from the accumulated result
 function tp3d_execGetCursor(acc,debug_prefix="",step=-1) =
-let(idx=step>=0 ? step : len(acc.x)+step)
+let(si=is_string(step) ? tp3d_execIdxByLabel(label=step,acc=acc,debug_prefix=debug_prefix)
+	: assert(is_num(step),debug_prefix) step,
+	idx=si>=0 ? si : len(acc.x)+si)
 assert(idx>=0 && idx<len(acc.x),debug_prefix)
 [ acc.x[idx], acc.y[idx], acc.z[idx] ];
 

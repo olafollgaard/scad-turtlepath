@@ -36,7 +36,7 @@ Generate a 2d path from `path`, the result of `TurtlePath3d()`.
 Extract `[pt,hv,nv]` from a step in `acc`.
 
 - `acc` - The `acc` parameter of a step instruction (`function(acc,dp)`), or the result of `TurtlePath3d()`
-- `step` - Use `>=0` to index from the start, `<0` to index 'backwards' from the end
+- `step` - Use `>=0` to index from the start, `<0` to index 'backwards' from the end, or a label name
 
 ### `tp3d_IdxByLabel(label,acc,debug_prefix="")`
 
