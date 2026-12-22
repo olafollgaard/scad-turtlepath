@@ -53,7 +53,8 @@ module TurtlePath3d_Sweep(
 	//			inside cap face
 	closure=["bar"],
 	// prefix for assertions
-	debug_prefix="sweep")
+	debug_prefix="")
+let(dptest=EmptyDebugPrefixWarning("TurtlePath3d_Sweep",debug_prefix))
 assert(is_list(profile) || is_function(profile),debug_prefix)
 assert(is_list(path) && len(path)>=3,debug_prefix)
 let(check_pts=AssertValidVectorList(path.x,3,prefix=debug_prefix),
@@ -128,8 +129,9 @@ let(path_loop= closure_type=="torus" || closure_type=="path-loop"
 */
 function tp3d_SweepProfilePoints(
 	path,
-	debug_prefix="Sweep3dProfile",
+	debug_prefix="",
 	profile=function(step) []) =
+let(dptest=EmptyDebugPrefixWarning("tp3d_SweepProfilePoints",debug_prefix))
 let(first_profile_pts=is_list(profile)
 	? profile
 	: AssertValidVectorList(profile(0),2,prefix=debug_prefix),
@@ -165,7 +167,8 @@ function tp3d_Sweep_GetEdgePt(
 	profile_len,
 	edge,
 	pt,
-	debug_prefix="GetEdgePt") =
+	debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_Sweep_GetEdgePt",debug_prefix))
 assert(is_list(path) && len(path)>3 && is_list(path.x) && is_list(path[3]),debug_prefix)
 assert(is_num(profile_len) && profile_len>0,debug_prefix)
 assert(edge=="ps" || edge=="pe",debug_prefix)
@@ -197,7 +200,8 @@ function tp3d_Sweep_GetEdge(
 	// direction (0=auto)
 	edge_d=0,
 	// prefix for assertions
-	debug_prefix="GetEdge") =
+	debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_Sweep_GetEdge",debug_prefix))
 assert(is_list(path) && len(path)>3 && is_list(path.x) && is_list(path[3]),debug_prefix)
 assert(is_num(profile_len) && profile_len>0,debug_prefix)
 assert(edge=="ps" || edge=="pe",debug_prefix)
@@ -244,7 +248,8 @@ function tp3d_Sweep_EdgeRibbonFaces(
 	// which edge: "ps" => pr[0], "pe" => pr[profile_len-1], "both" => both
 	edge="both",
 	// prefix for assertions
-	debug_prefix="EdgeFaces") =
+	debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_Sweep_EdgeRibbonFaces",debug_prefix))
 assert(edge=="ps" || edge=="pe" || edge=="both",debug_prefix)
 [
 	if (edge=="pe" || edge=="both")
@@ -264,7 +269,8 @@ function tp3d_Sweep_RibbonFaces(
 	// Left and Right side point references
 	L,R,
 	// prefix for assertions
-	debug_prefix="GenFaces") =
+	debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_Sweep_RibbonFaces",debug_prefix))
 assert(is_list(L) && is_list(R),debug_prefix)
 assert(len(L)==len(R) && len(L)>1,str(debug_prefix," #L=",len(L)," #R=",len(R)))
 let(n=len(L),
@@ -296,7 +302,8 @@ function tp3d_Sweep_EdgeTileFaces(
 	// which edge: "ps" => pr[0], "pe" => pr[profile_len-1], "both" => both
 	edge="both",
 	// prefix for assertions
-	debug_prefix="EdgeFaces") =
+	debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_Sweep_EdgeTileFaces",debug_prefix))
 [
 	if (edge=="pe" || edge=="both")
 	each tp3d_Sweep_RibbonFaces(debug_prefix=debug_prefix,
@@ -334,7 +341,8 @@ function tp3d_Sweep_WallFaces(
 	// closed loop profile
 	profile_loop=true,
 	// prefix for assertions
-	debug_prefix="Sweep3dFaces") =
+	debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_Sweep_WallFaces",debug_prefix))
 assert(is_num(profile_len) && profile_len>0,debug_prefix)
 assert(is_num(path_len) && path_len>0,debug_prefix)
 assert(is_bool(path_loop),debug_prefix)

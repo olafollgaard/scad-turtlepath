@@ -24,7 +24,11 @@ The main turtle function, that you provide with a number of steps for the 'turtl
 - `drop_last` - Drop last point in path, to avoid overlapping points when creating a loop
 	> default: false
 - `debug_prefix` - Prefix for assertion messages
-	> has a default, but be kind to yourself and include a short but descriptive prefix
+	- Do provide a short but descriptive prefix; you will get a warning in the console otherwise
+	- If you get such a warning and don't know where it came from:
+		- open `Assertions.scad` and find `EmptyDebugPrefixWarning()`
+		- change `escalate_to_assertion` to `true`
+		- you will now get an assertion failure with a stack trace instead of just a warning
 - `incl_debug_labels` - Automatically add a start label for each step
 	> default: false
 

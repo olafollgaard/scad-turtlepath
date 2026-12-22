@@ -37,9 +37,10 @@ function TurtlePath3d(
 	// drop_last: Drop last point in path, to avoid duplicate point when creating a loop
 	drop_last=false,
 	// debug_prefix: Prefix for assertion messages
-	debug_prefix = "Path3d",
+	debug_prefix = "",
 	// incl_debug_labels: Add start label for each step
 	incl_debug_labels = false) =
+let(dptest=EmptyDebugPrefixWarning("TurtlePath3d",debug_prefix))
 assert(is_list(steps) && len(steps)>0,debug_prefix)
 assert(len(AssertValidVectorList([start_pt],3,prefix=debug_prefix))==1,debug_prefix)
 assert(len(AssertValidVectorList([start_hv],3,require_nonzero_norm=true,prefix=debug_prefix))==1,debug_prefix)
@@ -74,12 +75,14 @@ tp3d_execGetPathXY(acc=path,skip_last=skip_last);
 // - step: >= 0 to index from the start, < 0 to index 'backwards'
 
 function tp3d_GetCursor(acc,debug_prefix="",step=-1) =
+let(dptest=EmptyDebugPrefixWarning("tp3d_GetCursor",debug_prefix))
 tp3d_execGetCursor(acc=acc,debug_prefix=debug_prefix,step=step);
 
 /***************************************************************************************/
 // Lookup the step index of the given label
 
 function tp3d_IdxByLabel(label,acc,debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_IdxByLabel",debug_prefix))
 tp3d_execIdxByLabel(label=label,acc=acc,debug_prefix=debug_prefix);
 
 /***************************************************************************************/
@@ -96,6 +99,7 @@ assert(is_num(di),debug_prefix)
 // Lookup the stored value with the given name
 
 function tp3d_StoredByName(name,acc,debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_StoredByName",debug_prefix))
 tp3d_execStoredByName(name=name,acc=acc,debug_prefix=debug_prefix);
 
 /***************************************************************************************/
@@ -166,6 +170,7 @@ tp3d_Straight(acc,debug_prefix,d=d,n=n,st=st);
 // - pnv: Plane normal vector
 
 function tp3d_DistToPlane(sp,hv,pp,pnv,debug_prefix="") =
+let(dptest=EmptyDebugPrefixWarning("tp3d_DistToPlane",debug_prefix))
 let(check_hv=AssertValidVectorList([hv],3,require_nonzero_norm=true,prefix=debug_prefix),
 	check_pnv=AssertValidVectorList([pnv],3,require_nonzero_norm=true,prefix=debug_prefix),
 	hvu=hv/norm(hv),
