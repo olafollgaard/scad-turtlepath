@@ -79,6 +79,14 @@ let(dptest=EmptyDebugPrefixWarning("tp3d_GetCursor",debug_prefix))
 tp3d_execGetCursor(acc=acc,debug_prefix=debug_prefix,step=step);
 
 /***************************************************************************************/
+// Calculate path length
+function tp3d_PathLength(path) =
+tp3d_sum([ for(i=[1:len(path.x)-1]) norm(path.x[i]-path.x[i-1]) ]);
+
+function tp3d_sum(list,i=0,acc=0) =
+i<len(list) ? tp3d_sum(list,i=i+1,acc=acc+list[i]) : acc;
+
+/***************************************************************************************/
 // Lookup the step index of the given label
 
 function tp3d_IdxByLabel(label,acc,debug_prefix="") =
